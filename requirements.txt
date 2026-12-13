@@ -11,5 +11,9 @@ lameenc>=1.9.0
 pygame-ce>=2.5.8
 mutagen>=1.47.0
 
+# Native desktop media controls
+winrt-Windows.Media.Interop>=4.0; sys_platform == "win32"
+pyobjc-framework-MediaPlayer>=11.0; sys_platform == "darwin"
+
 # Packaging & Distribution
-pyinstaller>=5.0.0
+Nuitka>=2.6

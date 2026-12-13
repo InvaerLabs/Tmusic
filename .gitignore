@@ -7,5 +7,7 @@ downloads/
 build/
 dist/
 *spec
+*.build/
+*.dist/
 PKGBUILD
 Errors.txt

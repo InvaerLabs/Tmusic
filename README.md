@@ -1,10 +1,12 @@
 # Tmusic 2.0
 
 Tmusic is a Tkinter desktop music player and downloader for Linux, Windows, and
-macOS. Linux desktops can use MPRIS controls and a tray menu; the interface
-includes shuffle, repeat, editable MP3 metadata, and an inline lyrics panel.
+macOS. Linux desktops can use MPRIS controls and a tray menu; Windows exposes
+System Media Transport Controls, and macOS integrates with Now Playing and
+remote commands. The interface includes shuffle, repeat, editable MP3
+metadata, and an inline lyrics panel.
 
-![Tmusic logo](Logo.jpeg)
+![Tmusic logo](assets/Logo.jpeg)
 
 [See the v1-to-v2 changes in the changelog](./changelog.md).
 
@@ -84,7 +86,8 @@ Install dependencies and run the tests:
 ```sh
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python -m compileall -q main.py player.py downloader.py preferences.py MPRIS.py
+python -m tmusic
+python -m compileall -q tmusic
 ```
 
 The release workflow builds and publishes packages when a `v2.0` or `v2.0.*`
@@ -92,6 +95,6 @@ tag is pushed. Manual workflow runs upload packages as GitHub Actions
 artifacts.
 
 # Screenshots
-![Screenshot](Screenshot1.png)
+![Screenshot](assets/Screenshot1.png)
 
-![Screenshot2](Screenshot2.png)
+![Screenshot2](assets/Screenshot2.png)

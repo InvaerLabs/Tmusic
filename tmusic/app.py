@@ -9,15 +9,15 @@ from tkinter import filedialog, messagebox, ttk
 
 import pygame
 
-from downloader import Downloader
-from preferences import (
+from .downloader import Downloader
+from .preferences import (
     load_download_directory,
     load_theme_preference,
     save_download_directory,
     save_theme_preference,
     system_theme,
 )
-from player import (
+from .player import (
     LyricLine,
     MusicPlayer,
     discover_tracks,
@@ -76,6 +76,7 @@ class TmusicApp:
         self._mpris_commands: queue.SimpleQueue[tuple[str, object | None]] = queue.SimpleQueue()
         self._tray_icon = None
         self._tray_error: str | None = None
+        self._native_media_controls = None
         self._download_active = False
         self._displayed_track: Path | None = None
         self.lyrics_panel: tk.Frame | None = None
@@ -100,6 +101,8 @@ class TmusicApp:
             self._start_mpris()
             self.root.bind_all("<Mod4-q>", self._hide_window)
             self.root.bind_all("<Mod4-Q>", self._hide_window)
+        elif platform.system() in {"Darwin", "Windows"}:
+            self._start_native_media_controls()
         self._tick()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
@@ -1019,6 +1022,7 @@ class TmusicApp:
             else:
                 self.player.stop()
                 self._update_play_button()
+        self._update_native_media_controls()
         self.root.after(250, self._tick)
 
     def _process_download_messages(self) -> None:
@@ -1265,7 +1269,7 @@ class TmusicApp:
     def _start_mpris(self) -> None:
         def run_service() -> None:
             try:
-                from MPRIS import start_service
+                from .mpris import start_service
 
                 start_service(
                     self.player,
@@ -1279,7 +1283,7 @@ class TmusicApp:
 
     def _start_system_tray(self) -> None:
         try:
-            from system_tray import create_system_tray
+            from .system_tray import create_system_tray
 
             self._tray_icon = create_system_tray(
                 lambda: self._mpris_commands.put(("raise", None)),
@@ -1291,6 +1295,28 @@ class TmusicApp:
             self._tray_icon = None
             self._tray_error = str(error)
             self._background_messages.put(f"System tray unavailable: {error}")
+
+    def _start_native_media_controls(self) -> None:
+        try:
+            from .platforms import create_native_media_controls
+
+            self._native_media_controls = create_native_media_controls(
+                platform.system(),
+                self.root.winfo_id(),
+                lambda command: self._mpris_commands.put((command, None)),
+            )
+        except (ImportError, OSError, RuntimeError) as error:
+            self._background_messages.put(f"Native media controls unavailable: {error}")
+
+    def _update_native_media_controls(self) -> None:
+        if self._native_media_controls is None:
+            return
+        try:
+            self._native_media_controls.update(self.player)
+        except (OSError, RuntimeError) as error:
+            self._background_messages.put(f"Native media controls stopped: {error}")
+            self._native_media_controls.close()
+            self._native_media_controls = None
 
     def _hide_window(self, _event: tk.Event | None = None) -> str:
         self.root.withdraw()
@@ -1316,10 +1342,7 @@ class TmusicApp:
         if self._tray_icon is not None:
             self._tray_icon.stop()
             self._tray_icon = None
+        if self._native_media_controls is not None:
+            self._native_media_controls.close()
+            self._native_media_controls = None
         self.root.destroy()
-
-
-if __name__ == "__main__":
-    root = tk.Tk()
-    app = TmusicApp(root)
-    root.mainloop()

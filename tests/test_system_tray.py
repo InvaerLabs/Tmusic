@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import system_tray
+import tmusic.system_tray as system_tray
 
 
 class SystemTrayTests(unittest.TestCase):
@@ -15,7 +15,7 @@ class SystemTrayTests(unittest.TestCase):
             Icon=MagicMock(),
         )
 
-        with patch("system_tray._load_pystray", return_value=pystray):
+        with patch("tmusic.system_tray._load_pystray", return_value=pystray):
             icon = system_tray.create_system_tray(
                 lambda: shown.append(True),
                 lambda: quit_requested.append(True),

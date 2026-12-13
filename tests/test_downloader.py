@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 import av
 import yt_dlp
 
-from downloader import Downloader, _convert_to_mp3
+from tmusic.downloader import Downloader, _convert_to_mp3
 
 
 class DownloaderTests(unittest.TestCase):
@@ -28,9 +28,9 @@ class DownloaderTests(unittest.TestCase):
                 options_seen.update(options)
                 return youtube_dl
 
-            with patch("downloader.yt_dlp.YoutubeDL", side_effect=create_downloader):
+            with patch("tmusic.downloader.yt_dlp.YoutubeDL", side_effect=create_downloader):
                 with patch(
-                    "downloader._convert_to_mp3",
+                    "tmusic.downloader._convert_to_mp3",
                     side_effect=lambda _source, destination: destination.touch(),
                 ) as convert:
                     result = Downloader(temporary_directory).download_audio(
@@ -54,7 +54,7 @@ class DownloaderTests(unittest.TestCase):
 
     def test_blank_url_is_rejected_without_network_access(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
-            with patch("downloader.yt_dlp.YoutubeDL") as youtube_dl:
+            with patch("tmusic.downloader.yt_dlp.YoutubeDL") as youtube_dl:
                 with self.assertRaisesRegex(ValueError, "Enter a video"):
                     Downloader(temporary_directory).download_audio(" ")
             youtube_dl.assert_not_called()
@@ -65,7 +65,7 @@ class DownloaderTests(unittest.TestCase):
             youtube_dl.__enter__.return_value.extract_info.side_effect = (
                 yt_dlp.utils.DownloadError("source unavailable")
             )
-            with patch("downloader.yt_dlp.YoutubeDL", return_value=youtube_dl):
+            with patch("tmusic.downloader.yt_dlp.YoutubeDL", return_value=youtube_dl):
                 with self.assertRaisesRegex(RuntimeError, "source unavailable"):
                     Downloader(temporary_directory).download_audio(
                         "https://example.com/watch?v=missing"
@@ -79,7 +79,7 @@ class DownloaderTests(unittest.TestCase):
                     "Sign in to confirm you're not a bot."
                 )
             )
-            with patch("downloader.yt_dlp.YoutubeDL", return_value=youtube_dl):
+            with patch("tmusic.downloader.yt_dlp.YoutubeDL", return_value=youtube_dl):
                 with self.assertRaisesRegex(
                     RuntimeError, "official download option"
                 ) as error:

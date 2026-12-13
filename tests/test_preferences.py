@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
-from preferences import (
+from tmusic.preferences import (
     default_music_directory,
     load_download_directory,
     load_theme_preference,
@@ -20,20 +20,20 @@ from preferences import (
 @contextmanager
 def isolated_preferences(directory: str) -> Iterator[Path]:
     settings_file = Path(directory) / "tmusic" / "settings.json"
-    with patch("preferences.preferences_path", return_value=settings_file):
+    with patch("tmusic.preferences.preferences_path", return_value=settings_file):
         yield settings_file
 
 
 class DownloadDirectoryPreferenceTests(unittest.TestCase):
     def test_default_is_home_music(self) -> None:
-        with patch("preferences.Path.home", return_value=Path("/home/test-user")):
+        with patch("tmusic.preferences.Path.home", return_value=Path("/home/test-user")):
             self.assertEqual(default_music_directory(), Path("/home/test-user/Music"))
 
     def test_load_defaults_to_home_music_without_saved_settings(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             with (
                 isolated_preferences(temporary_directory),
-                patch("preferences.Path.home", return_value=Path("/home/test-user")),
+                patch("tmusic.preferences.Path.home", return_value=Path("/home/test-user")),
             ):
                 self.assertEqual(
                     load_download_directory(),
@@ -81,7 +81,7 @@ class DownloadDirectoryPreferenceTests(unittest.TestCase):
 
     def test_system_theme_uses_gtk_theme_environment_when_present(self) -> None:
         with (
-            patch("preferences.platform.system", return_value="Linux"),
+            patch("tmusic.preferences.platform.system", return_value="Linux"),
             patch.dict(os.environ, {"GTK_THEME": "Adwaita:light"}),
         ):
             self.assertEqual(system_theme(), "light")

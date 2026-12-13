@@ -67,7 +67,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install pyinstaller
 
       - name: Run tests
         run: python -m unittest discover -s tests -v
@@ -75,36 +74,55 @@ jobs:
       - name: Build Linux application
         if: matrix.platform == 'Linux'
         run: >-
-          python -m PyInstaller
-          --noconfirm
-          --clean
-          --windowed
-          --onefile
-          --name Tmusic
-          --paths /usr/lib/python3/dist-packages
-          --hidden-import MPRIS
-          --hidden-import system_tray
-          --collect-all pygame
-          --collect-all yt_dlp
-          --collect-all pystray
-          --collect-all av
-          --collect-all lameenc
-          main.py
+          python -m nuitka
+          --mode=onefile
+          --enable-plugins=tk-inter
+          --output-dir=dist
+          --output-filename=Tmusic
+          --include-package=pygame
+          --include-package=yt_dlp
+          --include-package=av
+          --include-package=lameenc
+          --include-package=pystray
+          --include-module=tmusic.mpris
+          --include-module=tmusic.system_tray
+          run.py
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
 
-      - name: Build Windows and macOS application
-        if: matrix.platform != 'Linux'
+      - name: Build Windows application
+        if: matrix.platform == 'Windows'
         run: >-
-          python -m PyInstaller
-          --noconfirm
-          --clean
-          --windowed
-          --onefile
-          --name Tmusic
-          --collect-all pygame
-          --collect-all yt_dlp
-          --collect-all av
-          --collect-all lameenc
-          main.py
+          python -m nuitka
+          --mode=onefile
+          --windows-console-mode=disable
+          --enable-plugins=tk-inter
+          --msvc=latest
+          --output-dir=dist
+          --output-filename=Tmusic
+          --include-package=pygame
+          --include-package=yt_dlp
+          --include-package=av
+          --include-package=lameenc
+          --include-module=tmusic.platforms.windows_smtc
+          run.py
+
+      - name: Build macOS application
+        if: matrix.platform == 'macOS'
+        run: >-
+          python -m nuitka
+          --mode=standalone
+          --enable-plugins=tk-inter
+          --macos-create-app-bundle
+          --macos-app-name=Tmusic
+          --output-dir=dist
+          --output-filename=Tmusic
+          --include-package=pygame
+          --include-package=yt_dlp
+          --include-package=av
+          --include-package=lameenc
+          --include-module=tmusic.platforms.macos_nowplaying
+          run.py
 
       - name: Package Linux binary
         if: matrix.platform == 'Linux'

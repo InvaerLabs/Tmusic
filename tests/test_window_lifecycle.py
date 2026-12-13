@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from main import TmusicApp
+from tmusic.app import TmusicApp
 
 
 class LinuxWindowLifecycleTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class LinuxWindowLifecycleTests(unittest.TestCase):
         self.app._background_messages = queue.SimpleQueue()
 
     def test_close_button_hides_window_without_stopping_application(self) -> None:
-        with patch("main.platform.system", return_value="Linux"):
+        with patch("tmusic.app.platform.system", return_value="Linux"):
             self.app._on_close()
 
         self.app.root.withdraw.assert_called_once_with()
@@ -27,8 +27,8 @@ class LinuxWindowLifecycleTests(unittest.TestCase):
         self.app._tray_error = "no tray backend"
         self.app.close = MagicMock()
         with (
-            patch("main.platform.system", return_value="Linux"),
-            patch("main.messagebox.showwarning") as showwarning,
+            patch("tmusic.app.platform.system", return_value="Linux"),
+            patch("tmusic.app.messagebox.showwarning") as showwarning,
         ):
             self.app._on_close()
 
@@ -37,7 +37,7 @@ class LinuxWindowLifecycleTests(unittest.TestCase):
 
     def test_tray_startup_makes_icon_visible(self) -> None:
         tray_icon = MagicMock()
-        with patch("system_tray.create_system_tray", return_value=tray_icon):
+        with patch("tmusic.system_tray.create_system_tray", return_value=tray_icon):
             self.app._start_system_tray()
 
         tray_icon.run_detached.assert_called_once_with()
@@ -61,12 +61,12 @@ class LinuxWindowLifecycleTests(unittest.TestCase):
     def test_tray_initializes_before_mpris_thread(self) -> None:
         startup_order: list[str] = []
         with (
-            patch("main.MusicPlayer"),
-            patch("main.Downloader"),
-            patch("main.load_download_directory", return_value=Path.home() / "Music"),
-            patch("main.load_theme_preference", return_value="system"),
-            patch("main.system_theme", return_value="dark"),
-            patch("main.platform.system", return_value="Linux"),
+            patch("tmusic.app.MusicPlayer"),
+            patch("tmusic.app.Downloader"),
+            patch("tmusic.app.load_download_directory", return_value=Path.home() / "Music"),
+            patch("tmusic.app.load_theme_preference", return_value="system"),
+            patch("tmusic.app.system_theme", return_value="dark"),
+            patch("tmusic.app.platform.system", return_value="Linux"),
             patch.object(TmusicApp, "_build_ui"),
             patch.object(TmusicApp, "_apply_theme"),
             patch.object(TmusicApp, "refresh_library"),
@@ -80,7 +80,7 @@ class LinuxWindowLifecycleTests(unittest.TestCase):
         self.assertEqual(startup_order, ["tray", "mpris"])
 
     def test_super_q_binding_hides_window_and_stops_key_propagation(self) -> None:
-        with patch("main.platform.system", return_value="Linux"):
+        with patch("tmusic.app.platform.system", return_value="Linux"):
             result = self.app._hide_window()
 
         self.app.root.withdraw.assert_called_once_with()
@@ -99,7 +99,7 @@ class ClipboardDownloadTests(unittest.TestCase):
 
     def test_paste_and_download_uses_clipboard_url(self) -> None:
         self.app.root.clipboard_get.return_value = " https://example.com/audio "
-        with patch("main.threading.Thread") as thread:
+        with patch("tmusic.app.threading.Thread") as thread:
             self.app.start_download()
 
         thread.assert_called_once()
@@ -107,7 +107,7 @@ class ClipboardDownloadTests(unittest.TestCase):
 
     def test_empty_clipboard_does_not_start_download(self) -> None:
         self.app.root.clipboard_get.side_effect = tk.TclError("clipboard empty")
-        with patch("main.threading.Thread") as thread:
+        with patch("tmusic.app.threading.Thread") as thread:
             self.app.start_download()
 
         thread.assert_not_called()

@@ -2,10 +2,10 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from player import LyricLine
+from tmusic.player import LyricLine
 
 try:
-    from MPRIS import MediaPlayerMPRIS
+    from tmusic.mpris import MediaPlayerMPRIS
 except ImportError:
     MediaPlayerMPRIS = None
 
