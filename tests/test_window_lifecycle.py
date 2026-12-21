@@ -86,6 +86,22 @@ class LinuxWindowLifecycleTests(unittest.TestCase):
         self.app.root.withdraw.assert_called_once_with()
         self.assertEqual(result, "break")
 
+    def test_discord_presence_loads_dotenv_without_overriding_environment(self) -> None:
+        self.app._discord_presence = None
+        self.app._background_messages = queue.SimpleQueue()
+        with (
+            patch.dict("os.environ", {"TMUSIC_DISCORD_CLIENT_ID": "123456"}),
+            patch("tmusic.app.load_dotenv") as load_dotenv,
+            patch("tmusic.discord_presence.DiscordPresence") as presence,
+        ):
+            self.app._start_discord_presence()
+
+        load_dotenv.assert_called_once_with(override=False)
+        presence.assert_called_once_with(
+            "123456",
+            self.app._background_messages.put,
+        )
+
 
 class ClipboardDownloadTests(unittest.TestCase):
     def setUp(self) -> None:
