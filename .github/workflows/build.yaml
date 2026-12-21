@@ -6,6 +6,11 @@ on:
       - "v2.2"
       - "v2.2.*"
   workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Tmusic Version 2.2"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -78,7 +83,7 @@ jobs:
         if: matrix.platform == 'Linux'
         run: |
           GIR_PATH=$(find /usr/lib -name "girepository-1.0" -type d | head -n 1)
-          TYPELIB_DIR=$(find /usr/lib -name "girepository-1.0" -type d | head -n 1)
+          INDICATOR_SO=$(find /usr/lib -name "libayatana-appindicator3.so*" | head -n 1)
           python -m PyInstaller --noconfirm --clean --windowed --onefile --name Tmusic \
             --hidden-import=tmusic.mpris \
             --hidden-import=tmusic.system_tray \
@@ -93,7 +98,11 @@ jobs:
             --collect-all=dbus \
             --collect-all=gi \
             --add-data="$GIR_PATH:gi_typelibs" \
-            --add-data="$GIR_PATH:gi_typelibs" run.py
+            --add-data=".env:." \
+            --add-binary="$INDICATOR_SO:." \
+            --hidden-import=pystray._appindicator \
+            --hidden-import=pystray._gtk \
+            run.py
 
       - name: Build Windows application
         if: matrix.platform == 'Windows'
@@ -110,6 +119,7 @@ jobs:
           --collect-all=pypresence
           --collect-all=dotenv
           --collect-all=winrt
+          --add-data=".env:."
           run.py
 
       - name: Build macOS application
@@ -125,6 +135,7 @@ jobs:
           --collect-all=av
           --collect-all=pypresence
           --collect-all=dotenv
+          --add-data=".env:."
           run.py
 
       - name: Package Linux binary
