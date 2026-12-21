@@ -10,6 +10,13 @@ lameenc>=1.9.0
 # pygame-compatible audio playback; includes native Windows ARM64 wheels.
 pygame-ce>=2.5.8
 mutagen>=1.47.0
+pypresence>=4.6.2
+python-dotenv>=1.0.0
+
+# Linux desktop MPRIS dependencies (install the matching development libraries).
+dbus-python>=1.3.2; sys_platform == "linux"
+PyGObject>=3.50.0; sys_platform == "linux"
+pycairo>=1.26.0; sys_platform == "linux"
 
 # Native desktop media controls
 winrt-Windows.Media.Interop>=4.0; sys_platform == "win32"
