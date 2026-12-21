@@ -23,4 +23,4 @@ winrt-Windows.Media.Interop>=4.0; sys_platform == "win32"
 pyobjc-framework-MediaPlayer>=11.0; sys_platform == "darwin"
 
 # Packaging & Distribution
-Nuitka>=2.6
+PyInstaller>=6.10
