@@ -131,10 +131,15 @@ class TmusicApp:
             font=("TkDefaultFont", 9, "bold"),
         )
         self.header_status.grid(row=0, column=2, sticky="e")
+        self.discord_presence_button = self._button(
+            header, self._discord_presence_button_label(), self.toggle_discord_presence,
+            subtle=True,
+        )
+        self.discord_presence_button.grid(row=0, column=3, sticky="e", padx=(14, 0))
         self.theme_button = self._button(
             header, self._theme_button_label(), self.toggle_theme, subtle=True
         )
-        self.theme_button.grid(row=0, column=3, sticky="e", padx=(14, 0))
+        self.theme_button.grid(row=0, column=4, sticky="e", padx=(8, 0))
 
         body = tk.Frame(self.root, bg=BG)
         body.grid(row=1, column=0, sticky="nsew", padx=30, pady=(0, 18))
@@ -1216,6 +1221,32 @@ class TmusicApp:
     def _theme_button_label(self) -> str:
         selected = self.theme_preference.title()
         return f"Theme: {selected}"
+
+    def _discord_presence_button_label(self) -> str:
+        state = "On" if self._discord_presence is not None else "Off"
+        return f"Discord: {state}"
+
+    def toggle_discord_presence(self) -> None:
+        if self._discord_presence is not None:
+            self._discord_presence.close()
+            self._discord_presence = None
+            self.discord_presence_button.configure(
+                text=self._discord_presence_button_label()
+            )
+            self._set_status("Discord Rich Presence disabled")
+            return
+
+        self._start_discord_presence()
+        self.discord_presence_button.configure(
+            text=self._discord_presence_button_label()
+        )
+        if self._discord_presence is not None:
+            self._set_status("Discord Rich Presence enabled")
+        elif not os.environ.get("TMUSIC_DISCORD_CLIENT_ID", "").strip():
+            self._set_status(
+                "Set TMUSIC_DISCORD_CLIENT_ID to enable Discord presence",
+                error=True,
+            )
 
     def toggle_theme(self) -> None:
         modes = ("system", "dark", "light")
