@@ -77,60 +77,55 @@ jobs:
       - name: Build Linux application
         if: matrix.platform == 'Linux'
         run: >-
-          python -m nuitka
-          --mode=onefile
-          --enable-plugins=tk-inter
-          --output-dir=dist
-          --output-filename=Tmusic
-          --include-package=pygame
-          --include-package=yt_dlp
-          --include-package=av
-          --include-package=lameenc
-          --include-package=pystray
-          --include-package=pypresence
-          --include-package=dotenv
-          --include-package=dbus
-          --include-package=gi
-          --include-module=tmusic.mpris
-          --include-module=tmusic.system_tray
+          python -m PyInstaller
+          --noconfirm
+          --clean
+          --windowed
+          --onefile
+          --name Tmusic
+          --hidden-import=tmusic.mpris
+          --hidden-import=tmusic.system_tray
+          --hidden-import=gi.repository.GLib
+          --hidden-import=gi.repository.Gtk
+          --hidden-import=gi.repository.AyatanaAppIndicator3
+          --collect-all=yt_dlp
+          --collect-all=av
+          --collect-all=pystray
+          --collect-all=pypresence
+          --collect-all=dotenv
+          --collect-all=dbus
           run.py
 
       - name: Build Windows application
         if: matrix.platform == 'Windows'
         run: >-
-          python -m nuitka
-          --mode=onefile
-          --windows-console-mode=disable
-          --enable-plugins=tk-inter
-          --msvc=latest
-          --assume-yes-for-downloads
-          --output-dir=dist
-          --output-filename=Tmusic
-          --include-package=pygame
-          --include-package=yt_dlp
-          --include-package=av
-          --include-package=lameenc
-          --include-package=pypresence
-          --include-package=dotenv
-          --include-module=tmusic.platforms.windows_smtc
+          python -m PyInstaller
+          --noconfirm
+          --clean
+          --windowed
+          --onefile
+          --name Tmusic
+          --hidden-import=tmusic.platforms.windows_smtc
+          --collect-all=yt_dlp
+          --collect-all=av
+          --collect-all=pypresence
+          --collect-all=dotenv
+          --collect-all=winrt
           run.py
 
       - name: Build macOS application
         if: matrix.platform == 'macOS'
         run: >-
-          python -m nuitka
-          --mode=app
-          --enable-plugins=tk-inter
-          --macos-app-name=Tmusic
-          --output-dir=dist
-          --output-filename=Tmusic
-          --include-package=pygame
-          --include-package=yt_dlp
-          --include-package=av
-          --include-package=lameenc
-          --include-package=pypresence
-          --include-package=dotenv
-          --include-module=tmusic.platforms.macos_nowplaying
+          python -m PyInstaller
+          --noconfirm
+          --clean
+          --windowed
+          --name Tmusic
+          --hidden-import=tmusic.platforms.macos_nowplaying
+          --collect-all=yt_dlp
+          --collect-all=av
+          --collect-all=pypresence
+          --collect-all=dotenv
           run.py
 
       - name: Package Linux binary
