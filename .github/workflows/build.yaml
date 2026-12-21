@@ -78,6 +78,7 @@ jobs:
         if: matrix.platform == 'Linux'
         run: |
           GIR_PATH=$(find /usr/lib -name "girepository-1.0" -type d | head -n 1)
+          TYPELIB_DIR=$(find /usr/lib -name "girepository-1.0" -type d | head -n 1)
           python -m PyInstaller --noconfirm --clean --windowed --onefile --name Tmusic \
             --hidden-import=tmusic.mpris \
             --hidden-import=tmusic.system_tray \
@@ -91,6 +92,7 @@ jobs:
             --collect-all=dotenv \
             --collect-all=dbus \
             --collect-all=gi \
+            --add-data="$GIR_PATH:gi_typelibs" \
             --add-data="$GIR_PATH:gi_typelibs" run.py
 
       - name: Build Windows application
