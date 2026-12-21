@@ -102,6 +102,62 @@ class LinuxWindowLifecycleTests(unittest.TestCase):
             self.app._background_messages.put,
         )
 
+    def test_discord_presence_button_enables_presence_with_configured_id(self) -> None:
+        self.app._discord_presence = None
+        self.app.discord_presence_button = MagicMock()
+        self.app.header_status = MagicMock()
+        with (
+            patch.dict("os.environ", {"TMUSIC_DISCORD_CLIENT_ID": "123456"}),
+            patch("tmusic.app.load_dotenv"),
+            patch("tmusic.discord_presence.DiscordPresence") as presence,
+        ):
+            self.app.toggle_discord_presence()
+
+        presence.assert_called_once_with(
+            "123456",
+            self.app._background_messages.put,
+        )
+        self.assertIs(presence.return_value, self.app._discord_presence)
+        self.app.discord_presence_button.configure.assert_called_once_with(
+            text="Discord: On"
+        )
+        self.app.header_status.configure.assert_called_once_with(
+            text="DISCORD RICH PRESENCE ENABLED",
+            fg="#89918a",
+        )
+
+    def test_discord_presence_button_disables_running_presence(self) -> None:
+        presence = MagicMock()
+        self.app._discord_presence = presence
+        self.app.discord_presence_button = MagicMock()
+        self.app.header_status = MagicMock()
+
+        self.app.toggle_discord_presence()
+
+        presence.close.assert_called_once_with()
+        self.assertIsNone(self.app._discord_presence)
+        self.app.discord_presence_button.configure.assert_called_once_with(
+            text="Discord: Off"
+        )
+
+    def test_discord_presence_button_reports_missing_client_id(self) -> None:
+        self.app._discord_presence = None
+        self.app.discord_presence_button = MagicMock()
+        self.app.header_status = MagicMock()
+        with (
+            patch.dict("os.environ", {}, clear=True),
+            patch("tmusic.app.load_dotenv"),
+        ):
+            self.app.toggle_discord_presence()
+
+        self.app.discord_presence_button.configure.assert_called_once_with(
+            text="Discord: Off"
+        )
+        self.app.header_status.configure.assert_called_once_with(
+            text="SET TMUSIC_DISCORD_CLIENT_ID TO ENABLE DISCORD PRESENCE",
+            fg="#ff8b82",
+        )
+
 
 class ClipboardDownloadTests(unittest.TestCase):
     def setUp(self) -> None:
