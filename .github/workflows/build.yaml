@@ -76,27 +76,22 @@ jobs:
 
       - name: Build Linux application
         if: matrix.platform == 'Linux'
-        run: >-
-          python -m PyInstaller
-          --noconfirm
-          --clean
-          --windowed
-          --onefile
-          --name Tmusic
-          --hidden-import=tmusic.mpris
-          --hidden-import=tmusic.system_tray
-          --hidden-import=gi.repository.GLib
-          --hidden-import=gi.repository.Gtk
-          --hidden-import=gi.repository.AyatanaAppIndicator3
-          --collect-all=yt_dlp
-          --collect-all=av
-          --collect-all=pystray
-          --collect-all=pypresence
-          --collect-all=dotenv
-          --collect-all=dbus
-          --collect-all=gi
-          --add-data "/usr/lib/${{ matrix.arch }}-linux-gnu/girepository-1.0:gi_typelibs" 
-          run.py
+        run: |
+          TYPELIB_DIR=$(find /usr/lib -name "girepository-1.0" -type d | head -n 1)
+          python -m PyInstaller --noconfirm --clean --windowed --onefile --name Tmusic \
+            --hidden-import=tmusic.mpris \
+            --hidden-import=tmusic.system_tray \
+            --hidden-import=gi.repository.GLib \
+            --hidden-import=gi.repository.Gtk \
+            --hidden-import=gi.repository.AyatanaAppIndicator3 \
+            --collect-all=yt_dlp \
+            --collect-all=av \
+            --collect-all=pystray \
+            --collect-all=pypresence \
+            --collect-all=dotenv \
+            --collect-all=dbus \
+            --collect-all=gi \
+            --add-data="$TYPELIB_DIR:gi_typelibs" run.py
 
       - name: Build Windows application
         if: matrix.platform == 'Windows'
