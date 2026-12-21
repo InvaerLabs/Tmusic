@@ -59,8 +59,11 @@ jobs:
           sudo apt-get install -y \
             gir1.2-ayatanaappindicator3-0.1 \
             gir1.2-gtk-3.0 \
-            python3-dbus \
-            python3-gi \
+            libcairo2-dev \
+            libdbus-1-dev \
+            libgirepository-2.0-dev \
+            pkg-config \
+            python3-dev \
             python3-tk
 
       - name: Install Python dependencies
@@ -84,11 +87,13 @@ jobs:
           --include-package=av
           --include-package=lameenc
           --include-package=pystray
+          --include-package=pypresence
+          --include-package=dotenv
+          --include-package=dbus
+          --include-package=gi
           --include-module=tmusic.mpris
           --include-module=tmusic.system_tray
           run.py
-        env:
-          PYTHONPATH: /usr/lib/python3/dist-packages
 
       - name: Build Windows application
         if: matrix.platform == 'Windows'
@@ -98,12 +103,15 @@ jobs:
           --windows-console-mode=disable
           --enable-plugins=tk-inter
           --msvc=latest
+          --assume-yes-for-downloads
           --output-dir=dist
           --output-filename=Tmusic
           --include-package=pygame
           --include-package=yt_dlp
           --include-package=av
           --include-package=lameenc
+          --include-package=pypresence
+          --include-package=dotenv
           --include-module=tmusic.platforms.windows_smtc
           run.py
 
@@ -111,9 +119,8 @@ jobs:
         if: matrix.platform == 'macOS'
         run: >-
           python -m nuitka
-          --mode=standalone
+          --mode=app
           --enable-plugins=tk-inter
-          --macos-create-app-bundle
           --macos-app-name=Tmusic
           --output-dir=dist
           --output-filename=Tmusic
@@ -121,6 +128,8 @@ jobs:
           --include-package=yt_dlp
           --include-package=av
           --include-package=lameenc
+          --include-package=pypresence
+          --include-package=dotenv
           --include-module=tmusic.platforms.macos_nowplaying
           run.py
 
