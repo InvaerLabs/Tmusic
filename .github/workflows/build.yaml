@@ -166,7 +166,7 @@ jobs:
           retention-days: 14
 
   publish-release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || inputs.tag_name != ''
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -181,5 +181,7 @@ jobs:
       - name: Publish release packages
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag_name || github.ref_name }}
           files: release-assets/Tmusic-*
+          overwrite_files: true
           generate_release_notes: true
