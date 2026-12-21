@@ -94,7 +94,7 @@ jobs:
           --collect-all=pypresence
           --collect-all=dotenv
           --collect-all=dbus
-          --collect-all=gi \
+          --collect-all=gi
           --add-data "/usr/lib/${{ matrix.arch }}-linux-gnu/girepository-1.0:gi_typelibs" 
           run.py
 
