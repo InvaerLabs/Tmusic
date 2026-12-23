@@ -8,10 +8,15 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Tmusic Version 2.2"
+        description: "Release Tag"
+        default: "v2.2"
+        required: true
+        type: string
+      release_title:
+        description: "Release title"
+        default: "Tmusic Version 2.2"
         required: false
         type: string
-
 permissions:
   contents: read
 
@@ -172,6 +177,18 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update Git tag to latest commit
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          TAG="${{ inputs.tag_name }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git tag -f "$TAG"
+          git push -f origin "$TAG"
+
       - name: Download platform packages
         uses: actions/download-artifact@v4
         with:
@@ -182,6 +199,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag_name || github.ref_name }}
+          name: ${{ inputs.release_title || 'Tmusic Version 2.2' }}
           files: release-assets/Tmusic-*
           overwrite_files: true
           generate_release_notes: true
+
